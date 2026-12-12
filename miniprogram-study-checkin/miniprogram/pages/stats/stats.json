@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "study-chart": "/components/study-chart/study-chart"
+  },
+  "navigationBarTitleText": "个人统计",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

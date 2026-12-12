@@ -1,0 +1,123 @@
+.summary {
+  display: flex;
+  align-items: center;
+  margin-top: 24rpx;
+}
+
+.sum-item {
+  flex: 1;
+  text-align: center;
+}
+
+.sum-v {
+  font-size: 38rpx;
+  font-weight: 700;
+  color: #1F2D3D;
+}
+
+.sum-l {
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-top: 4rpx;
+}
+
+.sum-line {
+  width: 1rpx;
+  height: 56rpx;
+  background: #EEF1F5;
+}
+
+.day-group {
+  margin-bottom: 8rpx;
+}
+
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 18rpx 8rpx 12rpx;
+}
+
+.day-label {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #3C4A5A;
+}
+
+.day-total {
+  font-size: 24rpx;
+  color: #2F6FED;
+  font-weight: 600;
+}
+
+.day-card {
+  padding: 4rpx 28rpx;
+}
+
+.row-item {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #F1F4F8;
+}
+
+.row-item:last-child {
+  border-bottom: none;
+}
+
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  margin-right: 18rpx;
+  flex: none;
+}
+
+.row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.row-sub {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.row-min {
+  font-size: 26rpx;
+  color: #2F6FED;
+  font-weight: 600;
+}
+
+.row-note {
+  font-size: 23rpx;
+  color: #8A94A6;
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-del {
+  font-size: 23rpx;
+  color: #C2CBD6;
+  padding: 10rpx 0 10rpx 24rpx;
+  flex: none;
+}
+
+.empty {
+  text-align: center;
+  color: #A9B4C0;
+  font-size: 25rpx;
+  padding: 80rpx 0;
+}
+
+.export-bar {
+  margin-top: 24rpx;
+}

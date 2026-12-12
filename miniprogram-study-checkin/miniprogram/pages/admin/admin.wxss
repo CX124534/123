@@ -1,0 +1,133 @@
+.top-kpi {
+  margin-bottom: 24rpx;
+}
+
+.top-kpi .kpi {
+  background: #FFFFFF;
+  box-shadow: 0 4rpx 20rpx rgba(31, 45, 61, 0.06);
+}
+
+.top-row {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F1F4F8;
+}
+
+.top-row:last-child {
+  border-bottom: none;
+}
+
+.rank {
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  border-radius: 50%;
+  font-size: 22rpx;
+  color: #8A94A6;
+  background: #F0F3F8;
+  margin-right: 18rpx;
+  flex: none;
+}
+
+.rank-hot {
+  background: #2F6FED;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.top-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10rpx;
+}
+
+.top-name {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.top-min {
+  font-size: 22rpx;
+  color: #8A94A6;
+}
+
+.top-track {
+  height: 12rpx;
+  background: #F0F3F8;
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.top-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #2F6FED, #14B8A6);
+}
+
+/* 无权限 */
+.openid-box {
+  background: #F7F9FC;
+  border-radius: 16rpx;
+  padding: 20rpx;
+  margin: 24rpx 0;
+}
+
+.openid-label {
+  display: block;
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-bottom: 8rpx;
+}
+
+.openid-val {
+  font-size: 22rpx;
+  color: #3C4A5A;
+  word-break: break-all;
+  line-height: 1.6;
+}
+
+.empty {
+  text-align: center;
+  color: #A9B4C0;
+  font-size: 25rpx;
+  padding: 40rpx 0;
+}
+
+/* 模式提示条 */
+.mode-bar {
+  background: #FFF7E6;
+  color: #B45309;
+  font-size: 22rpx;
+  line-height: 1.6;
+  padding: 14rpx 20rpx;
+  border-radius: 14rpx;
+  margin-bottom: 20rpx;
+}
+
+.mode-bar.cloud {
+  background: #E9F9F3;
+  color: #0E9F6E;
+}
+
+/* 演示数据按钮 */
+.demo-btns {
+  display: flex;
+  gap: 16rpx;
+}
+
+.demo-btns .btn-ghost {
+  flex: 1;
+}
+
+.btn-ghost.danger {
+  background: #FEECEC;
+  color: #EF4444;
+}

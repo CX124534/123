@@ -1,0 +1,102 @@
+.meta {
+  margin-top: 18rpx;
+  font-size: 23rpx;
+  color: #8A94A6;
+}
+
+/* 科目进度条 */
+.bars {
+  margin-top: 12rpx;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 0;
+}
+
+.bar-name {
+  width: 130rpx;
+  font-size: 24rpx;
+  color: #4A5A6A;
+  flex: none;
+}
+
+.bar-track {
+  flex: 1;
+  height: 14rpx;
+  background: #F0F3F8;
+  border-radius: 999rpx;
+  overflow: hidden;
+  margin: 0 16rpx;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  min-width: 6rpx;
+}
+
+.bar-val {
+  font-size: 22rpx;
+  color: #8A94A6;
+  width: 190rpx;
+  text-align: right;
+  flex: none;
+}
+
+/* 预测 */
+.forecast {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 100%);
+}
+
+.fc-main {
+  display: flex;
+  align-items: baseline;
+  gap: 20rpx;
+  margin-top: 8rpx;
+}
+
+.fc-num {
+  font-size: 54rpx;
+  font-weight: 700;
+  color: #2F6FED;
+}
+
+.fc-trend {
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  background: #EEF3FF;
+  color: #2F6FED;
+}
+
+.fc-trend.up {
+  background: #E9F9F3;
+  color: #0E9F6E;
+}
+
+.fc-trend.down {
+  background: #FEECEC;
+  color: #EF4444;
+}
+
+.fc-sub {
+  margin-top: 12rpx;
+  font-size: 23rpx;
+  color: #6B7C8C;
+}
+
+.fc-note {
+  margin-top: 16rpx;
+  font-size: 21rpx;
+  color: #9AA6B2;
+  line-height: 1.7;
+}
+
+.foot-note {
+  font-size: 21rpx;
+  color: #A9B4C0;
+  line-height: 1.7;
+  padding: 0 8rpx 20rpx;
+}

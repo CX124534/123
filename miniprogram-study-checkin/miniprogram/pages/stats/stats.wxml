@@ -1,0 +1,86 @@
+<view class="page">
+
+  <view class="seg">
+    <view
+      wx:for="{{ranges}}"
+      wx:key="*this"
+      class="seg-item {{rangeIndex === index ? 'on' : ''}}"
+      data-index="{{index}}"
+      bindtap="switchRange">{{item}}</view>
+  </view>
+
+  <!-- 指标卡 -->
+  <view class="card">
+    <view class="card-title">
+      <text>学习概览</text>
+      <text class="tiny muted">{{source === 'local' ? '本地计算' : '云函数聚合'}}</text>
+    </view>
+    <view class="kpi-wrap">
+      <view class="kpi">
+        <view class="v primary">{{totalHours}}</view>
+        <view class="l">总时长（小时）</view>
+      </view>
+      <view class="kpi">
+        <view class="v">{{avgPerDay}}</view>
+        <view class="l">日均时长（分钟）</view>
+      </view>
+      <view class="kpi">
+        <view class="v">{{activeDays}}</view>
+        <view class="l">打卡天数</view>
+      </view>
+      <view class="kpi">
+        <view class="v">{{streak}}</view>
+        <view class="l">连续打卡（天）</view>
+      </view>
+    </view>
+    <view class="meta">
+      共 {{recordCount}} 条记录　·　单日最高 {{maxDayText}}
+    </view>
+  </view>
+
+  <!-- 趋势折线 -->
+  <view class="card">
+    <view class="card-title">
+      <text>每日学习时长趋势</text>
+      <text class="tiny muted">实线=每日　虚线=7 日移动平均</text>
+    </view>
+    <study-chart type="line" chart="{{lineData}}" height="{{230}}" />
+  </view>
+
+  <!-- 科目占比 -->
+  <view class="card">
+    <view class="card-title">
+      <text>科目时长占比</text>
+      <text class="tiny muted">按总时长排序</text>
+    </view>
+    <study-chart type="pie" chart="{{pieData}}" height="{{210}}" />
+    <view class="bars">
+      <view class="bar-row" wx:for="{{subjects}}" wx:key="name">
+        <text class="bar-name">{{item.name}}</text>
+        <view class="bar-track">
+          <view class="bar-fill" style="width: {{item.ratio}}%; background: {{item.color}}"></view>
+        </view>
+        <text class="bar-val">{{item.minutes}} 分 · {{item.ratio}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 预测 -->
+  <view class="card forecast">
+    <view class="card-title">
+      <text>下周时长预测</text>
+      <text class="tiny muted">简单移动平均</text>
+    </view>
+    <view class="fc-main">
+      <text class="fc-num">{{forecast.text}}</text>
+      <text class="fc-trend {{forecast.trend}}">{{forecast.trendText}}</text>
+    </view>
+    <view class="fc-sub">{{forecast.sub}}</view>
+    <view class="fc-note">方法：取最近 7 天日均时长 × 7 作为下周总时长预测；变化方向由近 14 天最小二乘斜率判断，仅用于趋势参考。</view>
+  </view>
+
+  <view class="foot-note">
+    统计口径：同一（日期，科目）只保留最后一次打卡（去重）；无记录的日期按 0 分钟计入均值分母。
+  </view>
+
+</view>

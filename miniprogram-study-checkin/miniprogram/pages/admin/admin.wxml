@@ -1,0 +1,106 @@
+<view class="page">
+
+  <view class="mode-bar" wx:if="{{mode === 'local'}}">
+    本地模式 · 数据仅保存在本机，看板展示本机数据（含演示数据）
+  </view>
+  <view class="mode-bar cloud" wx:else>
+    云开发模式 · 跨用户汇总由云函数聚合
+  </view>
+
+  <!-- 云模式下无权限 -->
+  <block wx:if="{{denied}}">
+    <view class="card">
+      <view class="card-title">需要管理员权限</view>
+      <view class="card-sub">
+        当前账号不在管理员白名单内。把你的 openid 加入云函数的 ADMIN_OPENIDS 即可访问汇总看板。
+      </view>
+      <view class="openid-box">
+        <text class="openid-label">我的 openid</text>
+        <text class="openid-val">{{openid}}</text>
+      </view>
+      <view class="btn-ghost" bindtap="copyOpenid">复制 openid</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="seg">
+      <view
+        wx:for="{{ranges}}"
+        wx:key="*this"
+        class="seg-item {{rangeIndex === index ? 'on' : ''}}"
+        data-index="{{index}}"
+        bindtap="switchRange">{{item}}</view>
+    </view>
+
+    <view class="kpi-wrap top-kpi">
+      <view class="kpi">
+        <view class="v primary">{{users}}</view>
+        <view class="l">参与人数</view>
+      </view>
+      <view class="kpi">
+        <view class="v">{{totalHours}}</view>
+        <view class="l">总时长（小时）</view>
+      </view>
+      <view class="kpi">
+        <view class="v">{{avgPerUser}}</view>
+        <view class="l">人均时长（分钟）</view>
+      </view>
+      <view class="kpi">
+        <view class="v">{{totalCount}}</view>
+        <view class="l">打卡人次</view>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">
+        <text>每日学习时长</text>
+        <text class="tiny muted">单位：分钟</text>
+      </view>
+      <study-chart type="line" chart="{{lineData}}" height="{{220}}" />
+    </view>
+
+    <view class="card">
+      <view class="card-title">
+        <text>科目分布</text>
+        <text class="tiny muted">全部人群</text>
+      </view>
+      <study-chart type="bar" chart="{{barData}}" height="{{210}}" />
+    </view>
+
+    <view class="card">
+      <view class="card-title">
+        <text>活跃用户 Top5</text>
+        <text class="tiny muted">按累计时长</text>
+      </view>
+      <view class="top-row" wx:for="{{top}}" wx:key="rank">
+        <view class="rank {{item.rank <= 3 ? 'rank-hot' : ''}}">{{item.rank}}</view>
+        <view class="top-body">
+          <view class="top-line">
+            <text class="top-name">{{item.name}}</text>
+            <text class="top-min">{{item.hours}} 小时 · {{item.days}} 天</text>
+          </view>
+          <view class="top-track">
+            <view class="top-fill" style="width: {{item.width}}%"></view>
+          </view>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{!top.length}}">暂无数据</view>
+    </view>
+
+    <!-- 本地模式的演示数据开关 -->
+    <view class="card" wx:if="{{mode === 'local'}}">
+      <view class="card-title">
+        <text>演示数据</text>
+        <text class="tiny muted">仅本地</text>
+      </view>
+      <view class="card-sub">
+        生成 12 个虚拟用户近 60 天的学习记录，用于展示多用户汇总效果；清除时只删演示数据，不影响你自己的记录。
+      </view>
+      <view class="demo-btns">
+        <view class="btn-ghost" bindtap="seedDemo">生成演示数据</view>
+        <view class="btn-ghost danger" bindtap="clearDemo">清除演示数据</view>
+      </view>
+    </view>
+  </block>
+
+</view>

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 全局配置
  *
  * backend：
@@ -10,8 +10,8 @@
  * cloudEnv：云开发环境 ID，留空则使用开发者工具当前选中的环境（仅 backend='cloud' 时生效）
  */
 module.exports = {
-  backend: 'local',
-  cloudEnv: '',
+  backend: 'cloud',
+  cloudEnv: 'bloody-wolverine-d9erbjv49f32e1c',
   appName: '学习打卡',
 
   // 科目清单：可自由增删，颜色用于饼图与标签
@@ -28,3 +28,4 @@ module.exports = {
   minutesMin: 1,
   minutesMax: 720
 }
+

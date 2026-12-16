@@ -1,13 +1,19 @@
 /**
- * 云函数 seedDemo：生成演示数据（仅用于课程作业演示，正式使用请删除）
- * 入参：{ users: 12, days: 60 }  —— 生成 12 个虚拟用户近 60 天的打卡
- * 说明：云函数写库可显式指定 _openid，因此可以造出多用户数据供管理端看板演示。
+ * 云函数 seedDemo：生成演示数据（仅用于课程作业演示）
+ * 免费环境云函数超时只有 3 秒，所以一次只生成一小批，可多次调用追加：
+ *   第一批：{ users: 3, days: 20 }
+ *   继续追加：{ users: 3, days: 20, from: 3, append: true }
+ *   { users: 3, days: 20, from: 6, append: true }
+ * 参数：
+ *   users   本次生成几个用户（1—6）
+ *   days    最近多少天（3—30）
+ *   from    用户编号偏移（默认 0），保证多次追加的虚拟用户不重号
+ *   append  是否保留已有演示数据（默认 false，会先清空 demo=true）
  */
 const cloud = require('wx-server-sdk')
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 const db = cloud.database()
-const _ = db.command
 const COLLECTION = 'checkins'
 
 const SUBJECTS = [
@@ -30,28 +36,30 @@ function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a }
 function gauss() { return (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2 }
 
 exports.main = async (event) => {
-  const userCount = Math.min(Math.max(Number(event.users) || 12, 1), 20)
-  const days = Math.min(Math.max(Number(event.days) || 60, 7), 120)
+  const userCount = Math.min(Math.max(Number(event.users) || 3, 1), 6)
+  const days = Math.min(Math.max(Number(event.days) || 20, 3), 30)
+  const from = Math.max(Number(event.from) || 0, 0)
+  const append = !!event.append
   const today = fmtDate(new Date())
   const start = addDays(today, -(days - 1))
 
-  // 幂等：先清掉上一次生成的演示数据
-  try {
-    await db.collection(COLLECTION).where({ demo: true }).remove()
-  } catch (e) {
-    console.warn('clean demo data failed', e)
+  // 非追加模式：先清掉上一次生成的演示数据（幂等）
+  if (!append) {
+    try {
+      await db.collection(COLLECTION).where({ demo: true }).remove()
+    } catch (e) {
+      console.warn('clean demo data failed', e)
+    }
   }
 
   const weights = []
   SUBJECTS.forEach(s => { for (let i = 0; i < s.w; i++) weights.push(s.name) })
 
-  const tasks = []
-  let inserted = 0
-
+  const docs = []
   for (let u = 0; u < userCount; u++) {
-    const openid = 'demo-openid-' + pad2(u + 1)
-    const nickname = NAMES[u % NAMES.length]
-    // 每个用户有自己的「努力程度」与「周节奏」，让数据看起来真实
+    const idx = from + u
+    const openid = 'demo-openid-' + pad2(idx + 1)
+    const nickname = NAMES[idx % NAMES.length]
     const diligence = 0.55 + Math.random() * 0.45
     const base = 40 + Math.random() * 90
 
@@ -59,7 +67,6 @@ exports.main = async (event) => {
       const date = addDays(start, d)
       const dow = new Date(date).getDay()
       const weekend = dow === 0 || dow === 6
-      // 约 15% 的日子完全没学习（缺失值来源）
       if (Math.random() > diligence) continue
       const subCount = randInt(1, weekend ? 2 : 3)
       const used = {}
@@ -69,7 +76,7 @@ exports.main = async (event) => {
         used[subject] = 1
         let minutes = Math.round(base * (weekend ? 0.7 : 1) + gauss() * 30)
         minutes = Math.max(10, Math.min(240, minutes))
-        tasks.push({
+        docs.push({
           _openid: openid,
           date: date,
           subject: subject,
@@ -80,22 +87,24 @@ exports.main = async (event) => {
           createdAt: new Date(),
           updatedAt: new Date()
         })
-        inserted += 1
-      }
-      // 每 40 条写一批，避免单次请求过大
-      if (tasks.length >= 40) {
-        await Promise.all(tasks.splice(0).map(doc => db.collection(COLLECTION).add({ data: doc })))
       }
     }
   }
-  if (tasks.length) {
-    await Promise.all(tasks.map(doc => db.collection(COLLECTION).add({ data: doc })))
+
+  // 并发写入（每批 40 条），在 3 秒内完成
+  let inserted = 0
+  for (let i = 0; i < docs.length; i += 40) {
+    const batch = docs.slice(i, i + 40)
+    await Promise.all(batch.map(doc => db.collection(COLLECTION).add({ data: doc })))
+    inserted += batch.length
   }
 
   return {
     ok: true,
     users: userCount,
     days: days,
+    from: from,
+    append: append,
     inserted: inserted,
     range: { start: start, end: today }
   }

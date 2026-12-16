@@ -17,7 +17,7 @@ const _ = db.command
 const $ = db.command.aggregate
 
 // 管理员白名单：填入你自己的 openid（先在「看板」页复制）
-const ADMIN_OPENIDS = ['REPLACE_WITH_YOUR_OPENID']
+const ADMIN_OPENIDS = ['oFiUbxmDkjySC1QvswLic4yxtT9k']
 const MINUTE_MAX = 720
 const COLLECTION = 'checkins'
 
@@ -160,51 +160,50 @@ async function adminDashboard(start, end) {
   const match = { date: _.gte(start).and(_.lte(end)) }
   const col = db.collection(COLLECTION)
 
-  const totalRes = await col.aggregate()
-    .match(match)
-    .group({ _id: null, minutes: $.sum('$minutes'), count: $.sum(1) })
-    .end()
-  const totalRow = (totalRes.list && totalRes.list[0]) || { minutes: 0, count: 0 }
+  // 免费环境云函数只能跑 3 秒，5 个聚合改为并行，减少串行等待
+  const [totalRes, dailyRes, subRes, userRes, userCountRes] = await Promise.all([
+    col.aggregate()
+      .match(match)
+      .group({ _id: null, minutes: $.sum('$minutes'), count: $.sum(1) })
+      .end(),
+    col.aggregate()
+      .match(match)
+      .group({ _id: '$date', minutes: $.sum('$minutes'), count: $.sum(1) })
+      .sort({ _id: 1 })
+      .end(),
+    col.aggregate()
+      .match(match)
+      .group({ _id: '$subject', minutes: $.sum('$minutes'), count: $.sum(1) })
+      .sort({ minutes: -1 })
+      .end(),
+    col.aggregate()
+      .match(match)
+      .group({
+        _id: { u: '$_openid', d: '$date' },
+        minutes: $.sum('$minutes'),
+        nickname: $.first('$nickname')
+      })
+      .group({
+        _id: '$_id.u',
+        minutes: $.sum('$minutes'),
+        days: $.sum(1),
+        nickname: $.first('$nickname')
+      })
+      .sort({ minutes: -1 })
+      .limit(5)
+      .end(),
+    col.aggregate()
+      .match(match)
+      .group({ _id: '$_openid' })
+      .group({ _id: null, n: $.sum(1) })
+      .end()
+  ])
 
-  const dailyRes = await col.aggregate()
-    .match(match)
-    .group({ _id: '$date', minutes: $.sum('$minutes'), count: $.sum(1) })
-    .sort({ _id: 1 })
-    .end()
+  const totalRow = (totalRes.list && totalRes.list[0]) || { minutes: 0, count: 0 }
   const dailyMap = {}
   ;(dailyRes.list || []).forEach(x => { dailyMap[x._id] = x.minutes })
   const daily = rangeDates(end, diffDays(start, end) + 1).map(d => ({ date: d, minutes: dailyMap[d] || 0 }))
-
-  const subRes = await col.aggregate()
-    .match(match)
-    .group({ _id: '$subject', minutes: $.sum('$minutes'), count: $.sum(1) })
-    .sort({ minutes: -1 })
-    .end()
   const subjects = (subRes.list || []).map(x => ({ name: x._id, minutes: x.minutes, count: x.count }))
-
-  // 先按 (用户, 日期) 聚合，再按用户聚合，得到「打卡天数」
-  const userRes = await col.aggregate()
-    .match(match)
-    .group({
-      _id: { u: '$_openid', d: '$date' },
-      minutes: $.sum('$minutes'),
-      nickname: $.first('$nickname')
-    })
-    .group({
-      _id: '$_id.u',
-      minutes: $.sum('$minutes'),
-      days: $.sum(1),
-      nickname: $.first('$nickname')
-    })
-    .sort({ minutes: -1 })
-    .limit(5)
-    .end()
-
-  const userCountRes = await col.aggregate()
-    .match(match)
-    .group({ _id: '$_openid' })
-    .group({ _id: null, n: $.sum(1) })
-    .end()
 
   const users = (userCountRes.list && userCountRes.list[0] && userCountRes.list[0].n) || 0
   const totalMinutes = totalRow.minutes || 0
